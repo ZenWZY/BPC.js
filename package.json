@@ -1,6 +1,6 @@
 {
   "name": "bpc.js",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "A JavaScript library used to generate 68.5KHz BPC which used for Radio controlled timepieces",
   "main": "bpc.js",
   "scripts": {
@@ -27,5 +27,8 @@
   "dependencies": {
     "eslint": "^6.8.0",
     "git-cz": "^3.3.0"
-  }
+  },
+  "files": [
+    "bpc.js"
+  ]
 }
