@@ -86,6 +86,9 @@ var BPCStart = (function ModuleSpace() {
     var h12 = h24 % 12;
     var dayOfWeek = dateObj.getDay();
     if (dayOfWeek === 0) dayOfWeek = 7;
+    // 2-digit year needs 7 bits: the low 6 go in the year field,
+    // the high bit (weight 64) goes in the high bit of P4
+    var year2 = dateObj.getFullYear() % 100;
 
     var frame1 = {
       P1: toBinary((parseInt(dateObj.getSeconds() / 20, 10)), 2),
@@ -96,10 +99,10 @@ var BPCStart = (function ModuleSpace() {
 
       day: toBinary(dateObj.getDate(), 6),
       month: toBinary(dateObj.getMonth() + 1, 4),
-      year: toBinary((dateObj.getFullYear() + '').slice(2), 6),
+      year: toBinary(year2 % 64, 6),
     };
     frame1.P3 = (isAM ? '0' : '1') + '' + getCheckCodeP3(frame1);
-    frame1.P4 = '0' + getCheckCodeP4(frame1);
+    frame1.P4 = (year2 >= 64 ? '1' : '0') + '' + getCheckCodeP4(frame1);
     return frame1;
   }
   function dateInfoTo4String(frames) {
