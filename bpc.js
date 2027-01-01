@@ -76,30 +76,33 @@ var BPCStart = (function ModuleSpace() {
   }
   function generateDateInfo(time) {
     time = time || Date.now();
-    var localTime = new Date(time);
-    var localOffset = localTime.getTimezoneOffset() * 60000;
-    var utc = time + localOffset;
-
-    var dateObj = new Date(utc + ((3600 * 1e3) * 8));
-    var h24 = dateObj.getHours();
+    // China Standard Time is UTC+8 all year (no DST): shift the instant by
+    // 8 hours and read it with the UTC getters. Local getters would apply
+    // the machine's own zone, and in DST zones its offset can differ between
+    // `time` and the shifted instant, putting the hour off by one.
+    var dateObj = new Date(time + ((3600 * 1e3) * 8));
+    var h24 = dateObj.getUTCHours();
     var isAM = h24 < 12;
     var h12 = h24 % 12;
-    var dayOfWeek = dateObj.getDay();
+    var dayOfWeek = dateObj.getUTCDay();
     if (dayOfWeek === 0) dayOfWeek = 7;
+    // 2-digit year needs 7 bits: the low 6 go in the year field,
+    // the high bit (weight 64) goes in the high bit of P4
+    var year2 = dateObj.getUTCFullYear() % 100;
 
     var frame1 = {
-      P1: toBinary((parseInt(dateObj.getSeconds() / 20, 10)), 2),
+      P1: toBinary((parseInt(dateObj.getUTCSeconds() / 20, 10)), 2),
       P2: '00',
       hour: toBinary(h12, 4),
-      minute: toBinary(dateObj.getMinutes(), 6),
+      minute: toBinary(dateObj.getUTCMinutes(), 6),
       dayOfWeek: toBinary(dayOfWeek, 4),
 
-      day: toBinary(dateObj.getDate(), 6),
-      month: toBinary(dateObj.getMonth() + 1, 4),
-      year: toBinary((dateObj.getFullYear() + '').slice(2), 6),
+      day: toBinary(dateObj.getUTCDate(), 6),
+      month: toBinary(dateObj.getUTCMonth() + 1, 4),
+      year: toBinary(year2 % 64, 6),
     };
     frame1.P3 = (isAM ? '0' : '1') + '' + getCheckCodeP3(frame1);
-    frame1.P4 = '0' + getCheckCodeP4(frame1);
+    frame1.P4 = (year2 >= 64 ? '1' : '0') + '' + getCheckCodeP4(frame1);
     return frame1;
   }
   function dateInfoTo4String(frames) {
@@ -212,6 +215,14 @@ var BPCStart = (function ModuleSpace() {
     };
     return stopFunction;
   }
+  // exposed for tests; not part of the public API
+  BPCStart._internals = {
+    generateDateInfo: generateDateInfo,
+    dateInfoTo4String: dateInfoTo4String,
+    dateInfoStringToSoundCode: dateInfoStringToSoundCode,
+    toBinary: toBinary,
+    toQuaternary: toQuaternary,
+  };
   if ('object' === typeof module) module.exports = BPCStart;
   if ('object' === typeof window) window.BPCStart = BPCStart;
   if ('object' === typeof self) self.BPCStart = BPCStart;
