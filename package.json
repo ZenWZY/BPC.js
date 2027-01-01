@@ -4,7 +4,7 @@
   "description": "A JavaScript library used to generate 68.5KHz BPC which used for Radio controlled timepieces",
   "main": "bpc.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test test/*.test.js",
     "precommit": "npm run lint",
     "lint": "eslint . --cache",
     "commit": "git-cz"

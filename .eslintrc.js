@@ -12,6 +12,18 @@ module.exports = {
     'parserOptions': {
         'ecmaVersion': 5
     },
+    'overrides': [
+        {
+            // tests run on Node only, not in old browsers
+            'files': ['test/**/*.js'],
+            'env': {
+                'es2020': true
+            },
+            'parserOptions': {
+                'ecmaVersion': 2020
+            }
+        }
+    ],
     'rules': {
         'no-console': 'off',
         'no-extra-semi': 'off',

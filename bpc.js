@@ -215,6 +215,14 @@ var BPCStart = (function ModuleSpace() {
     };
     return stopFunction;
   }
+  // exposed for tests; not part of the public API
+  BPCStart._internals = {
+    generateDateInfo: generateDateInfo,
+    dateInfoTo4String: dateInfoTo4String,
+    dateInfoStringToSoundCode: dateInfoStringToSoundCode,
+    toBinary: toBinary,
+    toQuaternary: toQuaternary,
+  };
   if ('object' === typeof module) module.exports = BPCStart;
   if ('object' === typeof window) window.BPCStart = BPCStart;
   if ('object' === typeof self) self.BPCStart = BPCStart;
